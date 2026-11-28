@@ -160,16 +160,28 @@ function initScrollProgress() {
  * ---------------------------------------------------- */
 function initCampusSpaces() {
   const filterBtns = document.querySelectorAll('.spaces-filter-btn');
-  const spaceCards = document.querySelectorAll('.campus-space-card');
+  const spaceCards = document.querySelectorAll('.space-facility-card, .campus-space-card');
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => b.classList.remove('active'));
+      filterBtns.forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
 
-      const filterText = btn.textContent.trim();
+      const filterText = btn.textContent.trim().toLowerCase();
       spaceCards.forEach((card) => {
-        if (filterText === 'All Spaces' || card.dataset.category === filterText) {
+        const cardCat = (card.dataset.category || '').toLowerCase();
+        if (
+          filterText.includes('all') ||
+          (filterText.includes('tech') && cardCat.includes('academics')) ||
+          (filterText.includes('academics') && cardCat.includes('academics')) ||
+          (filterText.includes('lab') && cardCat.includes('labs')) ||
+          (filterText.includes('transit') && cardCat.includes('transit')) ||
+          (filterText.includes('campus') && cardCat.includes('transit'))
+        ) {
           card.style.display = '';
         } else {
           card.style.display = 'none';
