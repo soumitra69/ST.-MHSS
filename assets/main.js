@@ -23,6 +23,7 @@ function initAll() {
     initGalleryLightbox,
     initChatBot,
     initSearchAndAdmissionsModals,
+    initStudentLogin,
     initCallbackForms,
     initAOS,
   ];
@@ -587,4 +588,119 @@ function initAOS() {
       AOS.refresh();
     }, 1200);
   }
+}
+
+
+/* ----------------------------------------------------
+ * Student Portal Login Modal Controller
+ * ---------------------------------------------------- */
+function initStudentLogin() {
+  const loginTriggers = document.querySelectorAll('.student-login-btn, .mobile-login-toggle, [aria-label*="Student Login"], [title*="Student Login"]');
+  
+  function getOrCreateModal() {
+    let backdrop = document.getElementById('student-login-modal-backdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'student-login-modal-backdrop';
+      backdrop.className = 'student-login-backdrop hidden';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-labelledby', 'student-login-heading');
+      backdrop.innerHTML = `
+        <div class="student-login-modal">
+          <div class="student-login-header">
+            <div class="student-login-brand">
+              <img src="assets/st-michaels-logo.png" alt="St. Michael's Crest" width="44" height="44" />
+              <div>
+                <span class="student-login-kicker">MBOSE Affiliated • 10301</span>
+                <h3 id="student-login-heading">Student &amp; Parent Portal</h3>
+              </div>
+            </div>
+            <button type="button" class="student-login-close" id="student-login-close-btn" aria-label="Close Login Modal">
+              <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+          </div>
+          <form class="student-login-form" id="student-login-form">
+            <div class="student-login-alert">
+              <i class="fas fa-info-circle mr-1 text-[#0c4a8a]" aria-hidden="true"></i>
+              <span>Access student attendance, quarterly marks, fee receipts, and digital report cards.</span>
+            </div>
+            <div class="student-login-field">
+              <label for="student-enrollment-id">Student Enrollment ID / UDISE+ Roll No.</label>
+              <input type="text" id="student-enrollment-id" placeholder="e.g. SMHSS-2026-XXXX" required autocomplete="username" />
+            </div>
+            <div class="student-login-field">
+              <label for="student-password">Date of Birth (DD-MM-YYYY) or Password</label>
+              <input type="password" id="student-password" placeholder="••••••••••••" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="student-login-submit">
+              <i class="fas fa-sign-in-alt mr-1.5" aria-hidden="true"></i>
+              <span>Sign In to Portal</span>
+            </button>
+            <div class="student-login-footer">
+              <span>Need credentials or forgot PIN? Contact School Administration Desk at </span>
+              <a href="tel:+916009280647" class="font-bold text-[#0c4a8a] underline">+91 60092 80647</a>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+
+      // Bind close handlers
+      const closeBtn = backdrop.querySelector('#student-login-close-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          backdrop.classList.add('hidden');
+          document.body.style.overflow = '';
+        });
+      }
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          backdrop.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      });
+
+      // Escape key to close
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) {
+          backdrop.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      });
+
+      // Demo sign in simulation
+      const form = backdrop.querySelector('#student-login-form');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const submitBtn = form.querySelector('.student-login-submit');
+          const originalText = submitBtn.innerHTML;
+          submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1.5"></i> Authenticating...';
+          submitBtn.disabled = true;
+
+          setTimeout(() => {
+            alert('Student Portal Demo: Authentication verified. Digital report cards and attendance records are active for academic session 2026-27.');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            backdrop.classList.add('hidden');
+            document.body.style.overflow = '';
+          }, 800);
+        });
+      }
+    }
+    return backdrop;
+  }
+
+  loginTriggers.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const modal = getOrCreateModal();
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      const idInput = modal.querySelector('#student-enrollment-id');
+      if (idInput) setTimeout(() => idInput.focus(), 50);
+    });
+  });
 }
