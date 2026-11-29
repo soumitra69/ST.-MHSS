@@ -595,8 +595,10 @@ function initAOS() {
  * Student Portal Login Modal Controller
  * ---------------------------------------------------- */
 function initStudentLogin() {
-  const loginTriggers = document.querySelectorAll('.student-login-btn, .mobile-login-toggle, [aria-label*="Student Login"], [title*="Student Login"]');
-  
+  const loginTriggers = document.querySelectorAll(
+    '.student-login-btn, .mobile-login-toggle, [aria-label*="Student Login"], [title*="Student Login"], [aria-label*="Student Portal"], [title*="Student Portal"]'
+  );
+
   function getOrCreateModal() {
     let backdrop = document.getElementById('student-login-modal-backdrop');
     if (!backdrop) {
@@ -607,7 +609,7 @@ function initStudentLogin() {
       backdrop.setAttribute('aria-modal', 'true');
       backdrop.setAttribute('aria-labelledby', 'student-login-heading');
       backdrop.innerHTML = `
-        <div class="student-login-modal">
+        <div class="student-login-modal" style="position:relative;z-index:10000;">
           <div class="student-login-header">
             <div class="student-login-brand">
               <img src="assets/st-michaels-logo.png" alt="St. Michael's Crest" width="44" height="44" />
@@ -616,8 +618,8 @@ function initStudentLogin() {
                 <h3 id="student-login-heading">Student &amp; Parent Portal</h3>
               </div>
             </div>
-            <button type="button" class="student-login-close" id="student-login-close-btn" aria-label="Close Login Modal">
-              <i class="fas fa-times" aria-hidden="true"></i>
+            <button type="button" class="student-login-close" id="student-login-close-btn" aria-label="Close Login Modal" style="cursor:pointer;position:relative;z-index:10001;">
+              <i class="fas fa-times" aria-hidden="true" style="pointer-events:none;"></i>
             </button>
           </div>
           <form class="student-login-form" id="student-login-form">
@@ -646,27 +648,38 @@ function initStudentLogin() {
       `;
       document.body.appendChild(backdrop);
 
-      // Bind close handlers
+      function closeModal() {
+        backdrop.classList.add('hidden');
+        backdrop.style.display = 'none';
+        document.body.style.overflow = '';
+      }
+
+      // Close button handler (both click and touchend for mobile)
       const closeBtn = backdrop.querySelector('#student-login-close-btn');
       if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
-          backdrop.classList.add('hidden');
-          document.body.style.overflow = '';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          closeModal();
+        });
+        closeBtn.addEventListener('touchend', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          closeModal();
         });
       }
 
+      // Click outside on the backdrop
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) {
-          backdrop.classList.add('hidden');
-          document.body.style.overflow = '';
+          closeModal();
         }
       });
 
       // Escape key to close
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) {
-          backdrop.classList.add('hidden');
-          document.body.style.overflow = '';
+        if (e.key === 'Escape' && backdrop.style.display !== 'none' && !backdrop.classList.contains('hidden')) {
+          closeModal();
         }
       });
 
@@ -684,8 +697,7 @@ function initStudentLogin() {
             alert('Student Portal Demo: Authentication verified. Digital report cards and attendance records are active for academic session 2026-27.');
             submitBtn.innerHTML = originalText;
             submitBtn.disabled = false;
-            backdrop.classList.add('hidden');
-            document.body.style.overflow = '';
+            closeModal();
           }, 800);
         });
       }
@@ -693,14 +705,19 @@ function initStudentLogin() {
     return backdrop;
   }
 
+  function openModal() {
+    const modal = getOrCreateModal();
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    const idInput = modal.querySelector('#student-enrollment-id');
+    if (idInput) setTimeout(() => idInput.focus(), 60);
+  }
+
   loginTriggers.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      const modal = getOrCreateModal();
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      const idInput = modal.querySelector('#student-enrollment-id');
-      if (idInput) setTimeout(() => idInput.focus(), 50);
+      openModal();
     });
   });
 }
