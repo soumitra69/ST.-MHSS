@@ -228,7 +228,10 @@ function initEventsFilterAndModals() {
             card.style.display = 'none';
           }
         } else {
-          if (cardText.includes(cat) || cardCat.includes(cat)) {
+          const normCat = cat.replace(/&amp;/g, '&').trim().toLowerCase();
+          const normCardText = cardText.replace(/&amp;/g, '&').toLowerCase();
+          const normCardCat = cardCat.replace(/&amp;/g, '&').toLowerCase();
+          if (normCardText.includes(normCat) || normCardCat.includes(normCat) || (normCat.includes('sports') && normCardText.includes('sports'))) {
             card.style.display = '';
           } else {
             card.style.display = 'none';
