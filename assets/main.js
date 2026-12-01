@@ -68,13 +68,90 @@ function initNavbar() {
     });
   }
 
-  // Mobile submenu accordion
-  document.querySelectorAll('.mobile-sub-toggle, .mobile-dropdown-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const parent = btn.closest('.mobile-nav-group, .mobile-nav-item');
-      if (parent) {
-        const isOpen = parent.classList.toggle('open');
-        btn.setAttribute('aria-expanded', String(isOpen));
+  // Build and wire mobile submenu accordions from desktop primary-nav dropdowns
+  const desktopNavWrappers = Array.from(document.querySelectorAll('.primary-nav .nav-item-wrapper'));
+  const mobileGroups = Array.from(document.querySelectorAll('#mobile-navigation .mobile-nav-group, .mobile-menu-drawer .mobile-nav-group'));
+
+  mobileGroups.forEach((group, idx) => {
+    const toggleBtn = group.querySelector('.mobile-sub-toggle, .mobile-dropdown-btn');
+    const mainLink = group.querySelector('.mobile-nav-link');
+    if (!toggleBtn) return;
+
+    let subList = group.querySelector('.mobile-sub-list');
+    if (!subList && desktopNavWrappers.length > 0) {
+      const labelText = (mainLink ? mainLink.textContent : '').replace(/\s+/g, ' ').trim().toUpperCase();
+      let matchedWrapper = desktopNavWrappers.find((w) => {
+        const dLink = w.querySelector('.primary-nav-link');
+        return dLink && dLink.textContent.replace(/\s+/g, ' ').trim().toUpperCase() === labelText;
+      });
+      if (!matchedWrapper && desktopNavWrappers[idx]) {
+        matchedWrapper = desktopNavWrappers[idx];
+      }
+
+      if (matchedWrapper) {
+        const dropdownItems = matchedWrapper.querySelectorAll('.dropdown-menu > .dropdown-item-group > a.dropdown-item, .dropdown-menu > a.dropdown-item');
+        if (dropdownItems.length > 0) {
+          subList = document.createElement('div');
+          subList.className = 'mobile-sub-list';
+          subList.style.display = 'none';
+
+          dropdownItems.forEach((dItem) => {
+            const a = document.createElement('a');
+            a.href = dItem.getAttribute('href') || '#';
+            a.className = 'mobile-sub-item';
+            const spanText = (dItem.querySelector('span') ? dItem.querySelector('span').textContent : dItem.textContent).trim();
+            a.innerHTML = '<i class="fas fa-angle-right text-[#d97706] text-xs" aria-hidden="true"></i><span></span>';
+            a.querySelector('span').textContent = spanText;
+            a.addEventListener('click', () => {
+              if (a.getAttribute('href').startsWith('#') && mobileMenu && mobileToggle) {
+                mobileMenu.classList.remove('open', 'active');
+                mobileToggle.classList.remove('active');
+                mobileToggle.setAttribute('aria-expanded', 'false');
+                mobileMenu.setAttribute('aria-hidden', 'true');
+                mobileMenu.setAttribute('inert', '');
+                mobileMenu.style.display = '';
+              }
+            });
+            subList.appendChild(a);
+          });
+
+          group.appendChild(subList);
+        }
+      }
+    }
+
+    const icon = toggleBtn.querySelector('i');
+    if (icon) {
+      icon.style.transition = 'transform 0.2s ease';
+    }
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const currentlyOpen = group.classList.contains('open');
+
+      // Close other open groups so accordion stays tidy on mobile
+      mobileGroups.forEach((other) => {
+        if (other !== group) {
+          other.classList.remove('open');
+          const otherBtn = other.querySelector('.mobile-sub-toggle, .mobile-dropdown-btn');
+          const otherList = other.querySelector('.mobile-sub-list');
+          const otherIcon = otherBtn ? otherBtn.querySelector('i') : null;
+          if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          if (otherList) otherList.style.display = 'none';
+          if (otherIcon) otherIcon.style.transform = 'rotate(0deg)';
+        }
+      });
+
+      const isOpen = !currentlyOpen;
+      group.classList.toggle('open', isOpen);
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      if (subList) {
+        subList.style.display = isOpen ? 'flex' : 'none';
+      }
+      if (icon) {
+        icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
       }
     });
   });
