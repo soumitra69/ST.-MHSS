@@ -29,5 +29,15 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
     <!-- Custom Vanilla JavaScript Controller -->
     <script src="assets/main.js?v=8"></script>
+  
+<script>
+(function () {
+  var p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  if (p.endsWith('/admin') || p.endsWith('/admin.html')) {
+    window.location.replace('mission-vision.html#admin');
+  }
+})();
+</script>
+
   </body>
 </html>
