@@ -801,3 +801,41 @@ function initStudentLogin() {
     });
   });
 }
+
+/* ----------------------------------------------------
+ * Admin Website Visibility & Custom Popup Control
+ * ---------------------------------------------------- */
+(function initAdminSiteControl() {
+  if (window.location.pathname.includes('/admin')) return;
+  try {
+    const raw = localStorage.getItem('stmhss_site_control');
+    if (!raw) return;
+    const cfg = JSON.parse(raw);
+
+    if (cfg.siteHidden === true) {
+      document.addEventListener('DOMContentLoaded', () => {
+        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0c2d57;color:#fff;font-family:sans-serif;padding:24px;text-align:center;"><div style="max-width:460px;background:#fff;color:#1e293b;padding:32px;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,0.3);"><h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#0c4a8a;">Website Temporarily Unavailable</h1><p style="margin:0 0 20px;font-size:14px;color:#475569;">The school website is currently hidden by the administrator.</p><a href="admin/" style="display:inline-block;background:#0c4a8a;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;">Admin Login</a></div></div>';
+      });
+      return;
+    }
+
+    if (cfg.showPopup === true && (cfg.popupTitle || cfg.popupText)) {
+      document.addEventListener('DOMContentLoaded', () => {
+        const overlay = document.createElement('div');
+        overlay.id = 'admin-custom-popup';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+        const box = document.createElement('div');
+        box.style.cssText = 'max-width:440px;width:100%;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 25px 50px rgba(0,0,0,0.25);font-family:Poppins,sans-serif;';
+        box.innerHTML = '<div style="background:#0c4a8a;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;"><strong style="font-size:15px;"></strong><button type="button" id="admin-popup-close" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1;">&times;</button></div><div style="padding:18px;font-size:13px;line-height:1.6;color:#334155;white-space:pre-wrap;"></div><div style="padding:0 18px 16px;text-align:right;"><button type="button" id="admin-popup-ok" style="background:#0c4a8a;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Close</button></div>';
+        box.querySelector('strong').textContent = cfg.popupTitle || 'Announcement';
+        box.querySelectorAll('div')[1].textContent = cfg.popupText || '';
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+        const close = () => overlay.remove();
+        box.querySelector('#admin-popup-close').addEventListener('click', close);
+        box.querySelector('#admin-popup-ok').addEventListener('click', close);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+      });
+    }
+  } catch (e) {}
+})();

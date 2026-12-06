@@ -80,6 +80,46 @@
           </div>
         </div>
 
+        
+        <!-- Website Visibility & Popup Control -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+          <h3 class="text-base font-extrabold text-[#0c4a8a] mb-4"><i class="fas fa-sliders-h mr-1.5 text-[#d97706]"></i>Website Visibility &amp; Popup Control</h3>
+          <form id="site-control-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-3">
+              <label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 cursor-pointer">
+                <input id="ctrl-site-visible" type="checkbox" checked class="h-4 w-4 accent-[#0c4a8a]" />
+                <div>
+                  <span class="block text-xs font-extrabold text-[#0c4a8a]">Show Website</span>
+                  <span class="block text-[11px] text-slate-500">Uncheck to hide the website (Maintenance Mode)</span>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 cursor-pointer">
+                <input id="ctrl-popup-show" type="checkbox" class="h-4 w-4 accent-[#0c4a8a]" />
+                <div>
+                  <span class="block text-xs font-extrabold text-[#0c4a8a]">Show Popup Message</span>
+                  <span class="block text-[11px] text-slate-500">Display a custom announcement popup on the website</span>
+                </div>
+              </label>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Popup Title</label>
+                <input id="ctrl-popup-title" type="text" placeholder="e.g. Important Announcement" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold focus:border-[#0c4a8a] focus:bg-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Popup Text</label>
+                <textarea id="ctrl-popup-text" rows="2" placeholder="Enter popup message..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold focus:border-[#0c4a8a] focus:bg-white focus:outline-none"></textarea>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span id="ctrl-saved-msg" class="hidden text-xs font-bold text-emerald-700"><i class="fas fa-check-circle mr-1"></i>Saved!</span>
+                <button type="submit" class="ml-auto rounded-xl bg-[#0c4a8a] hover:bg-[#d97706] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition-colors cursor-pointer">
+                  <i class="fas fa-save mr-1.5"></i>Save Website Settings
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Add Item Form -->
           <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
@@ -298,6 +338,32 @@
             renderItems();
           }
         });
+
+        const CTRL_KEY = 'stmhss_site_control';
+        function loadSiteControl() {
+          try {
+            const cfg = JSON.parse(localStorage.getItem(CTRL_KEY) || '{}');
+            document.getElementById('ctrl-site-visible').checked = cfg.siteHidden !== true;
+            document.getElementById('ctrl-popup-show').checked = cfg.showPopup === true;
+            document.getElementById('ctrl-popup-title').value = cfg.popupTitle || '';
+            document.getElementById('ctrl-popup-text').value = cfg.popupText || '';
+          } catch {}
+        }
+        loadSiteControl();
+        document.getElementById('site-control-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const cfg = {
+            siteHidden: !document.getElementById('ctrl-site-visible').checked,
+            showPopup: document.getElementById('ctrl-popup-show').checked,
+            popupTitle: document.getElementById('ctrl-popup-title').value.trim(),
+            popupText: document.getElementById('ctrl-popup-text').value.trim()
+          };
+          localStorage.setItem(CTRL_KEY, JSON.stringify(cfg));
+          const msg = document.getElementById('ctrl-saved-msg');
+          msg.classList.remove('hidden');
+          setTimeout(() => msg.classList.add('hidden'), 2500);
+        });
+
       })();
     </script>
   </body>
