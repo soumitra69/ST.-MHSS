@@ -802,25 +802,28 @@ function initStudentLogin() {
   });
 }
 
+
 /* ----------------------------------------------------
- * Admin Website Visibility & Custom Popup Control
+ * Admin Website Visibility & Custom Popup Control (JSONBin.io)
  * ---------------------------------------------------- */
 (function initAdminSiteControl() {
-  if (window.location.pathname.includes('/admin')) return;
-  try {
-    const raw = localStorage.getItem('stmhss_site_control');
-    if (!raw) return;
-    const cfg = JSON.parse(raw);
+  var p = window.location.pathname.toLowerCase();
+  if (p.includes('/admin') || (p.includes('mission-vision') && (window.location.hash === '#admin' || window.location.search.includes('admin=1')))) return;
 
+  function applyControl(cfg) {
+    if (!cfg) return;
     if (cfg.siteHidden === true) {
-      document.addEventListener('DOMContentLoaded', () => {
-        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0c2d57;color:#fff;font-family:sans-serif;padding:24px;text-align:center;"><div style="max-width:460px;background:#fff;color:#1e293b;padding:32px;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,0.3);"><h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#0c4a8a;">Website Temporarily Unavailable</h1><p style="margin:0 0 20px;font-size:14px;color:#475569;">The school website is currently hidden by the administrator.</p></div></div>';
-      });
+      const showMaintenance = () => {
+        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0c2d57;color:#fff;font-family:sans-serif;padding:24px;text-align:center;"><div style="max-width:460px;background:#fff;color:#1e293b;padding:32px;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,0.3);"><h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#0c4a8a;">Website Temporarily Unavailable</h1><p style="margin:0;font-size:14px;color:#475569;">The school website is currently hidden by the administrator.</p></div></div>';
+      };
+      if (document.body) showMaintenance();
+      else document.addEventListener('DOMContentLoaded', showMaintenance);
       return;
     }
 
     if (cfg.showPopup === true && (cfg.popupTitle || cfg.popupText)) {
-      document.addEventListener('DOMContentLoaded', () => {
+      const showPopup = () => {
+        if (document.getElementById('admin-custom-popup')) return;
         const overlay = document.createElement('div');
         overlay.id = 'admin-custom-popup';
         overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;';
@@ -835,7 +838,18 @@ function initStudentLogin() {
         box.querySelector('#admin-popup-close').addEventListener('click', close);
         box.querySelector('#admin-popup-ok').addEventListener('click', close);
         overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-      });
+      };
+      if (document.body) showPopup();
+      else document.addEventListener('DOMContentLoaded', showPopup);
     }
-  } catch (e) {}
+  }
+
+  fetch('https://api.jsonbin.io/v3/b/6b1584c875de94618d47439a/latest', {
+    headers: { 'X-Master-Key': '$2a$10$TGtIxuKgSH2nQQxVPq9TAuDtz29KQ3fhLau10XOMq16/TJh/VcAcy' }
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && data.record) applyControl(data.record);
+    })
+    .catch(() => {});
 })();
