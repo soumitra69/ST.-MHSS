@@ -845,7 +845,7 @@ function initStudentLogin() {
   }
 
   fetch('https://api.jsonbin.io/v3/b/6b1584c875de94618d47439a/latest', {
-    headers: { 'X-Master-Key': '$2a$10$TGtIxuKgSH2nQQxVPq9TAuDtz29KQ3fhLau10XOMq16/TJh/VcAcy' }
+    headers: { 'X-Master-Key': '$2a$10$o/Xj.MgeOhlSujlV9cAX3.QxHEt8CzJ5GRuEq9hH/HvDjU5Edw0ma' }
   })
     .then((r) => (r.ok ? r.json() : null))
     .then((data) => {
