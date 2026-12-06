@@ -814,7 +814,7 @@ function initStudentLogin() {
 
     if (cfg.siteHidden === true) {
       document.addEventListener('DOMContentLoaded', () => {
-        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0c2d57;color:#fff;font-family:sans-serif;padding:24px;text-align:center;"><div style="max-width:460px;background:#fff;color:#1e293b;padding:32px;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,0.3);"><h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#0c4a8a;">Website Temporarily Unavailable</h1><p style="margin:0 0 20px;font-size:14px;color:#475569;">The school website is currently hidden by the administrator.</p><a href="admin/" style="display:inline-block;background:#0c4a8a;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;">Admin Login</a></div></div>';
+        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0c2d57;color:#fff;font-family:sans-serif;padding:24px;text-align:center;"><div style="max-width:460px;background:#fff;color:#1e293b;padding:32px;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,0.3);"><h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#0c4a8a;">Website Temporarily Unavailable</h1><p style="margin:0 0 20px;font-size:14px;color:#475569;">The school website is currently hidden by the administrator.</p></div></div>';
       });
       return;
     }
