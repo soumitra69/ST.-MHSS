@@ -842,6 +842,67 @@ function initStudentLogin() {
       if (document.body) showPopup();
       else document.addEventListener('DOMContentLoaded', showPopup);
     }
+
+    if (ctrl.adsenseEnabled && ctrl.adsensePublisherId) {
+      const pubId = String(ctrl.adsensePublisherId).trim();
+      if (pubId) {
+        const initAdsense = () => {
+          if (!document.querySelector('script[data-stmhss-adsense]')) {
+            const s = document.createElement('script');
+            s.async = true;
+            s.crossOrigin = 'anonymous';
+            s.setAttribute('data-stmhss-adsense', '1');
+            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(pubId);
+            document.head.appendChild(s);
+          }
+
+          const format = ctrl.adsenseFormat || 'auto';
+          const responsive = ctrl.adsenseResponsive !== false ? 'true' : 'false';
+          const createSlot = (slotId, positionClass) => {
+            if (!slotId) return null;
+            const wrap = document.createElement('div');
+            wrap.className = 'stmhss-ad-slot my-4 mx-auto max-w-6xl px-4 text-center ' + (positionClass || '');
+            const ins = document.createElement('ins');
+            ins.className = 'adsbygoogle';
+            ins.style.display = 'block';
+            ins.setAttribute('data-ad-client', pubId);
+            ins.setAttribute('data-ad-slot', String(slotId).trim());
+            ins.setAttribute('data-ad-format', format);
+            ins.setAttribute('data-full-width-responsive', responsive);
+            wrap.appendChild(ins);
+            return wrap;
+          };
+
+          const mainEl = document.querySelector('main') || document.body;
+          if (ctrl.adsenseSlotHeader && !document.querySelector('.stmhss-ad-header')) {
+            const el = createSlot(ctrl.adsenseSlotHeader, 'stmhss-ad-header');
+            if (el && mainEl) {
+              mainEl.insertBefore(el, mainEl.firstChild);
+              try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+            }
+          }
+          if (ctrl.adsenseSlotContent && !document.querySelector('.stmhss-ad-content')) {
+            const el = createSlot(ctrl.adsenseSlotContent, 'stmhss-ad-content');
+            if (el && mainEl && mainEl.children.length > 1) {
+              const mid = Math.floor(mainEl.children.length / 2);
+              mainEl.insertBefore(el, mainEl.children[mid]);
+              try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+            }
+          }
+          if (ctrl.adsenseSlotFooter && !document.querySelector('.stmhss-ad-footer')) {
+            const el = createSlot(ctrl.adsenseSlotFooter, 'stmhss-ad-footer');
+            const footerEl = document.querySelector('footer');
+            if (el) {
+              if (footerEl && footerEl.parentNode) footerEl.parentNode.insertBefore(el, footerEl);
+              else document.body.appendChild(el);
+              try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+            }
+          }
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAdsense);
+        else initAdsense();
+      }
+    }
   }
 
   fetch('https://api.jsonbin.io/v3/b/6b1584c875de94618d47439a/latest', {
