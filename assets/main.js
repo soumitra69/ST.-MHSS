@@ -913,4 +913,14 @@ function initStudentLogin() {
       if (data && data.record) applyControl(data.record);
     })
     .catch(() => {});
+
+  const whoImg = document.querySelector('img[data-who-carousel="1"]');
+  if (whoImg) {
+    const slides = ['assets/school-building-front.jpg', 'assets/st-michael-archangel.jpg'];
+    let idx = 0;
+    setInterval(() => {
+      idx = (idx + 1) % slides.length;
+      whoImg.src = slides[idx];
+    }, 1000);
+  }
 })();
