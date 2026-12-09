@@ -921,6 +921,13 @@ function initStudentLogin() {
     setInterval(() => {
       idx = (idx + 1) % slides.length;
       whoImg.src = slides[idx];
+      if (idx === 1) {
+        whoImg.classList.remove('object-cover');
+        whoImg.classList.add('object-contain', 'bg-slate-950');
+      } else {
+        whoImg.classList.remove('object-contain', 'bg-slate-950');
+        whoImg.classList.add('object-cover');
+      }
     }, 1000);
   }
 })();
