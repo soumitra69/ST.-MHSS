@@ -930,4 +930,44 @@ function initStudentLogin() {
       }
     }, 1000);
   }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    const txt = (btn.textContent || '').trim().toLowerCase();
+    if (!txt.includes('read more')) return;
+    if (btn.classList.contains('hero-nb-action-secondary')) { window.location.href = 'notices.html'; return; }
+    if (btn.classList.contains('event-read-btn')) { window.location.href = 'events.html'; return; }
+    if (btn.classList.contains('life-zoom-trigger') || btn.classList.contains('work-card-zoom-btn') || btn.closest('.work-card-body')) { window.location.href = 'gallery.html'; return; }
+    const sec = btn.closest('section');
+    const id = sec ? (sec.id || '').toLowerCase() : '';
+    const map = [
+      ['notice', 'notices.html'],
+      ['event', 'events.html'],
+      ['gallery', 'gallery.html'],
+      ['life', 'gallery.html'],
+      ['who', 'who-we-are.html'],
+      ['mission', 'mission-vision.html'],
+      ['vision', 'mission-vision.html'],
+      ['founder', 'founder.html'],
+      ['leader', 'leadership.html'],
+      ['principal', 'leadership.html'],
+      ['staff', 'staff-directory.html'],
+      ['admission', 'admissions-fees.html'],
+      ['fee', 'admissions-fees.html'],
+      ['academic', 'academic-syllabus.html'],
+      ['syllabus', 'academic-syllabus.html'],
+      ['calendar', 'academic-calendar.html'],
+      ['hostel', 'girls-hostel.html'],
+      ['scholar', 'scholarships.html'],
+      ['result', 'results-achievements.html'],
+      ['honor', 'results-achievements.html'],
+      ['alumni', 'alumni.html'],
+      ['contact', 'contact.html']
+    ];
+    for (const [k, url] of map) {
+      if (id.includes(k)) { window.location.href = url; return; }
+    }
+    window.location.href = 'who-we-are.html';
+  });
 })();
